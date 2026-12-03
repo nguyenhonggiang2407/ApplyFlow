@@ -42,7 +42,9 @@ import {
   StatusBadge,
   TaskItem,
 } from './components';
-import { dateLabel, daysUntil, dueLabel, exportApplications, initials, today } from './utils';
+import { PriorityPanel } from './PriorityPanel';
+import { buildPriorityItems, summarizePriority } from './priority';
+import { dateLabel, dueLabel, exportApplications, initials, today } from './utils';
 const empty: Workspace = { applications: [], tasks: [], activities: [] };
 type View = 'overview' | 'applications' | 'tasks';
 const viewFromHash = (): View =>
@@ -212,13 +214,11 @@ export function App() {
       (filter === 'all' || item.status === filter) &&
       `${item.company} ${item.role} ${item.location}`.toLocaleLowerCase('vi').includes(normalized),
   );
-  const pending = workspace.tasks
-    .filter((task) => !task.completed)
-    .sort((a, b) => (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'));
-  const nextTask = pending[0];
-  const nextApplication = workspace.applications.find(
-    (item) => item.id === nextTask?.applicationId,
-  );
+  const pendingCount = workspace.tasks.filter((task) => !task.completed).length;
+  const priorities = buildPriorityItems(workspace.applications, workspace.tasks);
+  const nextPriority = priorities[0];
+  const nextApplication = nextPriority?.application;
+  const { overdue, thisWeek } = summarizePriority(priorities, today());
   const visibleTasks = workspace.tasks.filter(
     (task) =>
       (taskFilter === 'all' || task.completed === (taskFilter === 'done')) &&
@@ -232,7 +232,6 @@ export function App() {
   const interviewCount = workspace.applications.filter(
     (item) => item.status === 'interview',
   ).length;
-  const upcoming = pending.filter((task) => task.dueDate && daysUntil(task.dueDate) <= 7).length;
   const dateText = new Intl.DateTimeFormat('vi-VN', {
     weekday: 'long',
     day: 'numeric',
@@ -294,8 +293,8 @@ export function App() {
                 >
                   <item.icon size={19} />
                   {item.label}
-                  {item.key === 'tasks' && pending.length > 0 && (
-                    <span className="nav-count">{pending.length}</span>
+                  {item.key === 'tasks' && pendingCount > 0 && (
+                    <span className="nav-count">{pendingCount}</span>
                   )}
                 </button>
               ))}
@@ -423,15 +422,17 @@ export function App() {
                     <div className="focus-copy">
                       <p className="eyebrow">BƯỚC TIẾP THEO</p>
                       <h2 id="focus-heading">
-                        {nextTask
-                          ? nextTask.title
+                        {nextPriority
+                          ? nextPriority.kind === 'task'
+                            ? nextPriority.task.title
+                            : `Nộp hồ sơ: ${nextPriority.application.role}`
                           : workspace.applications.length
                             ? 'Tạo một bước chuẩn bị cho cơ hội của bạn'
                             : 'Bắt đầu từ một cơ hội bạn quan tâm'}
                       </h2>
                       <p>
-                        {nextTask
-                          ? `${nextApplication?.company ?? 'Hồ sơ ứng tuyển'} · ${dueLabel(nextTask.dueDate)}`
+                        {nextPriority
+                          ? `${nextPriority.application.company} · ${dueLabel(nextPriority.date)}`
                           : workspace.applications.length
                             ? 'Mở một hồ sơ để thêm việc cần làm và đặt hạn hoàn thành.'
                             : 'Lưu vị trí, ghi chú điều cần chuẩn bị và theo dõi từng bước.'}
@@ -475,13 +476,20 @@ export function App() {
                       icon={<CalendarDays />}
                     />
                     <Stat
-                      label="Việc trong 7 ngày"
-                      value={upcoming}
-                      note="Bao gồm các việc đã quá hạn"
+                      label="Hạn trong 7 ngày"
+                      value={thisWeek}
+                      note={overdue ? `${overdue} mục quá hạn tính riêng` : 'Tính từ hôm nay'}
                       icon={<ListChecks />}
                     />
                   </div>
                   <div className="overview-grid">
+                    <PriorityPanel
+                      items={priorities}
+                      onOpen={(item) => setSelected(item.id)}
+                      onToggle={toggleTask}
+                      onTasks={() => nav('tasks')}
+                      busy={busy}
+                    />
                     <div className="overview-main">
                       <section className="panel">
                         <div className="section-heading">
@@ -592,42 +600,6 @@ export function App() {
                           </p>
                         )}
                       </section>
-                    </div>
-                    <aside className="overview-aside">
-                      <section className="panel">
-                        <div className="section-heading">
-                          <div>
-                            <h2>Ưu tiên tiếp theo</h2>
-                            <p>Việc chưa hoàn thành, theo hạn.</p>
-                          </div>
-                          <span className="number-pill">{pending.length}</span>
-                        </div>
-                        {pending.length ? (
-                          <div className="task-list">
-                            {pending.slice(0, 4).map((task) => (
-                              <TaskItem
-                                key={task.id}
-                                task={task}
-                                application={workspace.applications.find(
-                                  (item) => item.id === task.applicationId,
-                                )}
-                                onToggle={toggleTask}
-                                onOpen={(item) => setSelected(item.id)}
-                                busy={busy}
-                              />
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="small-empty">
-                            <Check size={23} />
-                            <p>Bạn đã xử lý hết việc đã ghi lại.</p>
-                          </div>
-                        )}
-                        <button className="button secondary wide" onClick={() => nav('tasks')}>
-                          Xem việc cần làm
-                          <ArrowRight size={16} />
-                        </button>
-                      </section>
                       <section className="guide-card">
                         <span className="guide-kicker">
                           <Sparkles size={16} />
@@ -660,7 +632,7 @@ export function App() {
                           YOUR NEXT CHAPTER STARTS HERE <ArrowUpRight size={18} />
                         </span>
                       </section>
-                    </aside>
+                    </div>
                   </div>
                 </>
               ) : view === 'applications' ? (
