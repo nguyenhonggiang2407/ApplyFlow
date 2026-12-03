@@ -16,6 +16,9 @@ phân biệt kiểm thử local với kiểm tra hosting.
 - Lưu công ty, vị trí, hạn ứng tuyển, ghi chú và trạng thái hồ sơ.
 - Theo dõi hồ sơ ở dạng bảng hoặc các cột Saved, Applied, Interview, Offer và Closed.
 - Tạo việc cần làm cho từng hồ sơ, đánh dấu hoàn thành và xem lịch sử thay đổi.
+- Mở **Việc ưu tiên** ở Tổng quan để xem hạn nộp hồ sơ chưa gửi và việc chưa xong theo ngày.
+  Hồ sơ đã đóng không xuất hiện ở đây; vẫn xem được trong danh sách hồ sơ và việc.
+  Mục quá hạn được tính riêng với các hạn trong 7 ngày.
 - Tìm kiếm, lọc và xuất danh sách đang xem ra CSV.
 - Xuất hạn ứng tuyển và việc cần làm thành tệp lịch `.ics`, nhập vào Google Calendar, Outlook hoặc Apple Calendar.
 - Đăng ký tài khoản riêng hoặc mở một không gian dùng thử với dữ liệu mẫu.

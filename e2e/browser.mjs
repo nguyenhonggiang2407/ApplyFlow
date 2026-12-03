@@ -149,3 +149,99 @@ test(
     await expect(first.page.getByLabel('Email', { exact: true })).toBeVisible();
   },
 );
+
+async function addApplication(f, company, role, status, deadline) {
+  const response = await f.context.request.post(base + '/api/applications', {
+    headers: f.headers,
+    data: {
+      company,
+      role,
+      status,
+      deadline,
+      location: '',
+      workMode: 'remote',
+      appliedOn: '',
+      notes: '',
+      url: '',
+    },
+  });
+  assert.equal(response.status(), 201);
+  return (await response.json()).application.id;
+}
+
+async function addTask(f, id, title, dueDate) {
+  const response = await f.context.request.post(base + `/api/applications/${id}/tasks`, {
+    headers: f.headers,
+    data: { title, dueDate },
+  });
+  assert.equal(response.status(), 201);
+}
+
+test(
+  'the mobile priority inbox opens the right application and updates after completion',
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, {
+      viewport: { width: 390, height: 844 },
+      timezoneId: 'Asia/Ho_Chi_Minh',
+    });
+    await f.page.clock.setFixedTime(new Date('2030-04-15T09:00:00+07:00'));
+    const saved = await addApplication(f, 'Maple Studio', 'QA Intern', 'saved', '2030-04-14');
+    const applied = await addApplication(f, 'Pine Lab', 'Frontend Intern', 'applied', '2030-04-13');
+    const closed = await addApplication(f, 'Oak Studio', 'Backend Intern', 'closed', '2030-04-12');
+    await addTask(f, applied, 'Chuẩn bị ví dụ React', '2030-04-14');
+    await addTask(f, closed, 'Việc đã đóng', '2030-04-13');
+    for (let i = 1; i <= 5; i++) await addTask(f, saved, `Việc không hạn ${i}`, '');
+
+    await f.page.goto(base + '/#overview');
+    const priorities = f.page.getByRole('region', { name: 'Việc ưu tiên' });
+    await expect(priorities).toBeVisible();
+    const priorityBox = await priorities.boundingBox();
+    const historyBox = await f.page.getByRole('heading', { name: 'Hồ sơ gần đây' }).boundingBox();
+    assert(priorityBox && historyBox && priorityBox.y < historyBox.y);
+    const rows = priorities.getByRole('listitem');
+    await expect(rows).toHaveCount(5);
+    await expect(rows.nth(0)).toContainText('Maple Studio');
+    await expect(rows.nth(1)).toContainText('Chuẩn bị ví dụ React');
+    await expect(priorities.getByText('Việc đã đóng')).toHaveCount(0);
+    await expect(priorities.getByText('Hạn ứng tuyển', { exact: true })).toHaveCount(1);
+    await expect(f.page.getByText('2 mục quá hạn tính riêng')).toBeVisible();
+    assert(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await f.page.screenshot({ path: 'docs/screenshots/priority-mobile.png', fullPage: true });
+
+    await rows.nth(0).getByRole('button', { name: 'Maple Studio · QA Intern' }).click();
+    const detail = f.page.getByRole('dialog', { name: 'QA Intern' });
+    await expect(detail).toBeVisible();
+    await detail.getByRole('button', { name: 'Đóng' }).click();
+    await priorities.getByRole('button', { name: 'Hiện thêm mục ưu tiên' }).click();
+    await expect(rows).toHaveCount(7);
+    const complete = priorities.getByRole('button', { name: 'Hoàn thành: Chuẩn bị ví dụ React' });
+    await complete.click();
+    await expect(complete).toHaveCount(0);
+    await expect(rows).toHaveCount(6);
+    await expect(f.page.getByText('1 mục quá hạn tính riêng')).toBeVisible();
+  },
+);
+
+test(
+  'the desktop next step updates when a saved application is submitted',
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, { timezoneId: 'Asia/Ho_Chi_Minh' });
+    await f.page.clock.setFixedTime(new Date('2030-04-15T09:00:00+07:00'));
+    await addApplication(f, 'Maple Studio', 'QA Intern', 'saved', '2030-04-17');
+    await f.page.goto(base + '/');
+    const focus = f.page.getByRole('region', { name: 'Nộp hồ sơ: QA Intern' });
+    await expect(focus).toBeVisible();
+    await expect(focus.getByText('Maple Studio · Còn 2 ngày')).toBeVisible();
+    await f.page.screenshot({ path: 'docs/screenshots/priority-desktop.png', fullPage: true });
+    await focus.getByRole('button', { name: 'Mở hồ sơ' }).click();
+    const detail = f.page.getByRole('dialog', { name: 'QA Intern' });
+    await detail.getByLabel('Bước hiện tại').selectOption('applied');
+    await expect(detail.getByLabel('Bước hiện tại')).toHaveValue('applied');
+    await detail.getByRole('button', { name: 'Đóng' }).click();
+    await expect(focus).toHaveCount(0);
+    const priorities = f.page.getByRole('region', { name: 'Việc ưu tiên' });
+    await expect(priorities.getByText('Chưa có mục ưu tiên.', { exact: false })).toBeVisible();
+  },
+);

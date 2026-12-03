@@ -175,7 +175,8 @@
   background: #eef4eb;
 }
 .app-shell .overview-grid {
-  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr);
+  align-items: start;
   gap: 22px;
 }
 .app-shell .panel {
@@ -588,9 +589,6 @@
   .app-shell .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-  .app-shell .overview-aside {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
   .app-shell .workspace-toolbar {
     align-items: flex-start;
   }
@@ -672,9 +670,6 @@
   .app-shell .stat-icon {
     width: 26px;
     height: 26px;
-  }
-  .app-shell .overview-aside {
-    grid-template-columns: minmax(0, 1fr);
   }
   .app-shell .section-heading {
     gap: 10px;
@@ -844,4 +839,40 @@
   .calendar-export .button {
     justify-content: center;
   }
+}
+
+.priority-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.priority-list .task-copy {
+  min-width: 0;
+}
+.priority-list .task-company {
+  overflow-wrap: anywhere;
+}
+.priority-icon {
+  display: grid;
+  flex: 0 0 20px;
+  height: 20px;
+  place-items: center;
+  border-radius: 6px;
+  background: #ecf3eb;
+  color: #285e50;
+}
+.priority-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.app-shell .priority-list li + li {
+  border-top: 1px solid var(--border);
+}
+.app-shell .priority-list .priority-icon {
+  flex-basis: 28px;
+  height: 28px;
+}
+.app-shell .priority-list .task-due {
+  margin-left: 0;
 }
