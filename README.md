@@ -16,6 +16,7 @@ phân biệt kiểm thử local với kiểm tra hosting.
 - Lưu công ty, vị trí, hạn ứng tuyển, ghi chú và trạng thái hồ sơ.
 - Theo dõi hồ sơ ở dạng bảng hoặc các cột Saved, Applied, Interview, Offer và Closed.
 - Tạo việc cần làm cho từng hồ sơ, đánh dấu hoàn thành và xem lịch sử thay đổi.
+- Đối chiếu danh sách kỹ năng JD với kỹ năng tự khai trong chi tiết hồ sơ, không gửi dữ liệu ra ngoài.
 - Tìm kiếm, lọc và xuất danh sách đang xem ra CSV.
 - Xuất hạn ứng tuyển và việc cần làm thành tệp lịch `.ics`, nhập vào Google Calendar, Outlook hoặc Apple Calendar.
 - Đăng ký tài khoản riêng hoặc mở một không gian dùng thử với dữ liệu mẫu.
