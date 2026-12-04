@@ -149,3 +149,30 @@ test(
     await expect(first.page.getByLabel('Email', { exact: true })).toBeVisible();
   },
 );
+
+test(
+  'skill comparison is accurate, accessible and discarded when the detail closes',
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, { viewport: { width: 390, height: 844 } });
+    await seed(f);
+    await f.page.goto(base + '/#applications');
+    const card = f.page.getByRole('button', { name: /Backend Developer Intern/ });
+    await card.click();
+    const dialog = f.page.getByRole('dialog');
+    await expect(dialog.getByText('Nhập kỹ năng JD để bắt đầu.')).toBeVisible();
+    await dialog.getByLabel('Kỹ năng JD yêu cầu').fill('Java, SQL, JS, JavaScript');
+    await dialog.getByLabel('Kỹ năng bạn đang có').fill('SQL, JavaScript');
+    await expect(dialog.getByText('2/3 kỹ năng khớp (67%)')).toBeVisible();
+    await expect(dialog.getByText('Cần bổ sung: Java', { exact: true })).toBeVisible();
+    assert(await f.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await f.page.screenshot({ path: 'docs/screenshots/skill-gap-mobile.png' });
+    await dialog.getByRole('button', { name: 'Xóa nội dung đối chiếu' }).click();
+    await expect(dialog.getByLabel('Kỹ năng JD yêu cầu')).toHaveValue('');
+    await dialog.getByLabel('Kỹ năng JD yêu cầu').fill('Docker');
+    await dialog.getByRole('button', { name: 'Đóng', exact: true }).click();
+    await card.click();
+    await expect(dialog.getByLabel('Kỹ năng JD yêu cầu')).toHaveValue('');
+    await expect(dialog.getByLabel('Kỹ năng bạn đang có')).toHaveValue('');
+  },
+);
