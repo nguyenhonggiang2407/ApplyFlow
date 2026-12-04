@@ -1,0 +1,37 @@
+.skill-gap {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.skill-gap p,
+.skill-gap small {
+  line-height: 1.55;
+}
+.skill-gap label {
+  font-weight: 600;
+}
+.skill-gap textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+.skill-gap-result {
+  display: grid;
+  gap: 8px;
+}
+.skill-gap progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.skill-gap button {
+  justify-self: start;
+}

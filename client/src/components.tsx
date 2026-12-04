@@ -23,6 +23,7 @@ import {
   type Task,
 } from '../../shared/types';
 import { dateLabel, dueLabel, daysUntil, initials } from './utils';
+import { SkillGap } from './SkillGap';
 export function Modal({
   title,
   subtitle,
@@ -536,6 +537,7 @@ export function ApplicationDetail({
             {item.notes || 'Chưa có ghi chú. Thêm điều bạn muốn chuẩn bị cho cơ hội này.'}
           </p>
         </section>
+        <SkillGap key={item.id} />
         <section className="detail-tasks">
           <div className="section-heading">
             <h3>Việc cần chuẩn bị</h3>
